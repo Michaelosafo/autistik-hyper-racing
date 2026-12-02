@@ -1,43 +1,43 @@
 # Autistik & Hyper Racing
 
-A standalone web-based 3D racing game prototype with:
+High-energy 3D racing game with garage, parks, multiplayer invites, music, and high-level graphics.
 
-- Terms & Privacy agreement on first open (you can read them)
-- Own game menu with Settings, Garage (car list), Parks/Tracks to choose
-- Multiplayer invites (room code + link), join notifications
-- Start race with selected car and track
-- High-level graphics: dynamic lighting, car headlights (spot lights), shadows, better road markings
-- Keyboard controls (WASD / Arrows) for racing
+## Features
+- Terms & Privacy agreement on first launch
+- Full game menu: Garage (car selection), Parks/Tracks, Multiplayer, Settings, Start Race
+- **Supabase Realtime backend** for multiplayer rooms (create room, join by code/link, live player list & join notifications)
+- Web Audio high-energy racing music (toggle + volume)
+- AI opponents on the track
+- High graphics: dynamic lighting, car headlights, soft shadows, improved road markings
+- Keyboard controls (WASD / Arrows)
+- Standalone web app
 
-## Play Locally
-Open `index.html` in a modern browser. No install needed.
+## Play
+Open `index.html` in a browser or deploy to Vercel.
 
-## Deploy to Vercel
-1. Go to [vercel.com](https://vercel.com) and import this GitHub repo (`Michaelosafo/autistik-hyper-racing`).
-2. It deploys as a static site instantly. Share the URL.
+## Multiplayer
+Uses the connected Supabase project `Autistik-hub` (https://ehgkvthcwfullihgfxym.supabase.co). Rooms table is already set up with open RLS for demo. Create a room, share the code or invite link (`?room=CODE`), others join and get notifications.
+
+## Music
+Built-in Web Audio synth loop for racing (high-energy sawtooth pattern). Toggle in Settings or it starts on race. Volume slider present. For better tracks, download CC0 music from OpenGameArt (e.g. Pure Raceway) and replace the audio code.
 
 ## Higher Graphics Cars
-Current cars are procedural high-detail with metalness, headlights, and wheels for performance and "high level".
+Current cars are high-detail procedural with metalness, headlights, and wheels. To upgrade:
+- Load free CC0 GLB models (Kenney Car Kit / Racing Kit from Hugging Face or kenney.nl).
+- Example: Use GLTFLoader with public URLs from https://huggingface.co/datasets/codepawl/kenney-glb
+- Add the models to garage selection.
 
-To upgrade further:
-- Download free CC0 models from:
-  - Kenney Car Kit (CC0): https://kenney.nl/assets/car-kit
-  - Grab3D Racing Pack (CC0): https://grab3d.com/packs/racing-pack/
-  - Vinish.dev free race cars (CC BY): https://vinish.dev/free-3d-models/
-- Place .glb files in an `/assets` folder, commit, then update the game code to use `GLTFLoader` from Three.js addons to load them into the garage.
-- Add more parks by expanding the scene (terrain, trees, buildings).
+## Deploy to Vercel
+Import this repo on vercel.com. It works as a static site.
 
-## Fitbit Integration (for Autistic & Hyper Racing)
-Fitbit/Google Health API is not a direct connector here. To add:
-1. Create an app on the Fitbit/Google Health developer portal.
-2. Implement OAuth 2.0 flow in the game (button in settings).
-3. Fetch heart rate or activity data to influence gameplay (e.g., "hyper mode" boost when HR is elevated, or calmer visual modes for focus).
-This can enhance the experience for hyperfocus or sensory needs.
+## Fitbit
+Not a direct connector. To integrate heart rate or activity for hyper/autistic modes, set up a Google Health / Fitbit app with OAuth and add a settings button that fetches data to influence speed or visuals.
 
-## Next Steps
-- Real multiplayer backend (e.g., Supabase Realtime or Socket.io on a server).
-- More tracks and AI opponents.
-- Sound effects and music.
-- Car upgrades in garage.
+## Next
+- Load real GLB cars
+- Better track meshes / parks
+- Position sync for multiplayer
+- Sound effects
+- More AI behaviors
 
-Enjoy the high-level racing! Fork and improve.
+Enjoy the hyper racing!
