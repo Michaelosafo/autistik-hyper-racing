@@ -18,7 +18,7 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0a0a0a; colo
 .btn { background: linear-gradient(45deg, #00ffff, #0088ff); color: #000; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: bold; margin: 5px; transition: 0.2s; }
 .btn:hover { transform: scale(1.05); box-shadow: 0 0 20px #00ffff; }
 .btn.secondary { background: #333; color: #fff; }
-.menu { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; background: rgba(10,10,30,0.92); padding: 40px; border-radius: 20px; border: 2px solid #00ffff; min-width: 320px; }
+.menu { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; background: rgba(10,10,30,0.92); padding: 40px; border-radius: 20px; border: 2px solid #00ffff; min-width: 320px; max-width: 90vw; }
 .menu h1 { font-size: 2.4em; background: linear-gradient(45deg, #00ffff, #ff00ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 25px; }
 .menu-btn { display: block; width: 100%; margin: 10px 0; }
 .panel { position: absolute; top: 20px; right: 20px; background: rgba(0,0,0,0.85); padding: 20px; border-radius: 12px; max-width: 320px; max-height: 80vh; overflow-y: auto; display: none; border: 1px solid #00ffff; }
@@ -31,6 +31,11 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0a0a0a; colo
 .hud { position: absolute; top: 10px; left: 10px; font-size: 1.2em; text-shadow: 0 0 5px #000; display: none; }
 #speed { font-size: 2.2em; color: #00ffff; }
 .settings label { display: block; margin: 12px 0; }
+@media (max-width: 600px) {
+  .menu { padding: 20px; }
+  .menu h1 { font-size: 1.8em; }
+  .panel { left: 10px; right: 10px; max-width: none; }
+}
 </style>
 </head>
 <body>
@@ -111,7 +116,18 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0a0a0a; colo
 <script>
 const SUPABASE_URL = 'https://ehgkvthcwfullihgfxym.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVoZ2t2dGhjd2Z1bGxpaGdmeHltIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE5MjUxNDksImV4cCI6MjEwNzUwMTE0OX0.-ygv4Dz3CRXcPWbgO7FFA_1pzoTWgiIl0SRJpDmgr0I';
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let supabase;
+try {
+  if (window.supabase && typeof window.supabase.createClient === 'function') {
+    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  } else {
+    throw new Error('Supabase client not available');
+  }
+} catch (e) {
+  console.warn('Supabase init failed, multiplayer disabled:', e);
+  supabase = null;
+}
 
 let scene, camera, renderer, car, aiCars = [];
 let selectedCar = 0, selectedPark = 0;
@@ -305,6 +321,7 @@ function selectPark(i) {
   scene.background = i === 3 ? new THREE.Color(0x000022) : new THREE.Color(0x87ceeb);
 }
 async function createRoom() {
+  if (!supabase) return alert('Multiplayer unavailable (Supabase not loaded)');
   const code = Math.random().toString(36).substring(2, 8).toUpperCase();
   const { data, error } = await supabase.from('racing_rooms').insert({ code, host_id: 'player', players: ['You'], status: 'waiting' }).select().single();
   if (error) { alert('Error creating room: ' + error.message); return; }
@@ -326,6 +343,7 @@ function sendInvite() {
   navigator.clipboard.writeText(link).then(() => alert('Invite link copied: ' + link));
 }
 async function joinRoom() {
+  if (!supabase) return alert('Multiplayer unavailable (Supabase not loaded)');
   const code = document.getElementById('joinCode').value.trim().toUpperCase();
   if (!code) return;
   const { data, error } = await supabase.from('racing_rooms').select().eq('code', code).single();
