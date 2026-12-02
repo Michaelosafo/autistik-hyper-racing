@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autistik & Hyper Racing</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0a0a0a; color: #fff; overflow: hidden; }
+#canvas { display: block; width: 100vw; height: 100vh; }
+.ui { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+.ui > * { pointer-events: auto; }
+.modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+.modal-content { background: #1a1a2e; padding: 30px; border-radius: 15px; max-width: 500px; width: 90%; box-shadow: 0 0 30px rgba(0,255,255,0.3); }
+.modal h2 { color: #00ffff; margin-bottom: 15px; }
+.modal p { margin-bottom: 20px; line-height: 1.5; color: #ccc; }
+.btn { background: linear-gradient(45deg, #00ffff, #0088ff); color: #000; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-weight: bold; margin: 5px; transition: 0.2s; }
+.btn:hover { transform: scale(1.05); box-shadow: 0 0 15px #00ffff; }
+.btn.secondary { background: #333; color: #fff; }
+.menu { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; background: rgba(10,10,30,0.9); padding: 40px; border-radius: 20px; border: 2px solid #00ffff; min-width: 300px; }
+.menu h1 { font-size: 2.5em; background: linear-gradient(45deg, #00ffff, #ff00ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 30px; }
+.menu-btn { display: block; width: 100%; margin: 10px 0; }
+.panel { position: absolute; top: 20px; right: 20px; background: rgba(0,0,0,0.8); padding: 20px; border-radius: 10px; max-width: 300px; max-height: 80vh; overflow-y: auto; display: none; }
+.panel h3 { color: #00ffff; margin-bottom: 15px; }
+.car-list, .park-list { list-style: none; }
+.car-list li, .park-list li { padding: 10px; margin: 5px 0; background: #222; border-radius: 5px; cursor: pointer; transition: 0.2s; }
+.car-list li:hover, .park-list li:hover, .selected { background: #0066aa; border: 1px solid #00ffff; }
+.notification { position: fixed; bottom: 20px; left: 20px; background: #00aa00; padding: 15px; border-radius: 10px; display: none; animation: slideIn 0.3s; }
+@keyframes slideIn { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+.hud { position: absolute; top: 10px; left: 10px; font-size: 1.2em; text-shadow: 0 0 5px #000; display: none; }
+#speed { font-size: 2em; color: #00ffff; }
+.settings label { display: block; margin: 10px 0; }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div class="ui">
+  <!-- Terms Modal -->
+  <div id="termsModal" class="modal">
+    <div class="modal-content">
+      <h2>Terms & Privacy</h2>
+      <p>Welcome to Autistik & Hyper Racing! By continuing, you agree to our terms of service and privacy policy. This game is designed for fun, focus, and high-energy racing. We collect minimal data for multiplayer features. You can read the full terms anytime in settings.</p>
+      <button class="btn" onclick="agreeTerms()">I Agree & Continue</button>
+      <button class="btn secondary" onclick="showFullTerms()">Read Full Terms</button>
+    </div>
+  </div>
+
+  <!-- Main Menu -->
+  <div id="mainMenu" class="menu" style="display:none;">
+    <h1>Autistik & Hyper Racing</h1>
+    <button class="btn menu-btn" onclick="showGarage()">Garage</button>
+    <button class="btn menu-btn" onclick="showParks()">Parks & Tracks</button>
+    <button class="btn menu-btn" onclick="showMultiplayer()">Multiplayer / Invites</button>
+    <button class="btn menu-btn" onclick="showSettings()">Settings</button>
+    <button class="btn menu-btn" onclick="startRace()">Start Race</button>
+  </div>
+
+  <!-- Garage Panel -->
+  <div id="garagePanel" class="panel">
+    <h3>Garage - Select Your Car</h3>
+    <ul class="car-list" id="carList">
+      <li onclick="selectCar(0)" class="selected">Hyper Red (High Speed)</li>
+      <li onclick="selectCar(1)">Night Blue (Lights On)</li>
+      <li onclick="selectCar(2)">Forest Green (Offroad)</li>
+      <li onclick="selectCar(3)">Gold Legend</li>
+    </ul>
+    <p>Selected: <span id="selectedCarName">Hyper Red</span></p>
+    <button class="btn" onclick="closePanel()">Close</button>
+  </div>
+
+  <!-- Parks Panel -->
+  <div id="parksPanel" class="panel">
+    <h3>Choose a Park / Track</h3>
+    <ul class="park-list" id="parkList">
+      <li onclick="selectPark(0)" class="selected">City Circuit</li>
+      <li onclick="selectPark(1)">Forest Park Trail</li>
+      <li onclick="selectPark(2)">Desert Highway</li>
+      <li onclick="selectPark(3)">Night Neon Track</li>
+    </ul>
+    <p>Selected: <span id="selectedParkName">City Circuit</span></p>
+    <button class="btn" onclick="closePanel()">Close</button>
+  </div>
+
+  <!-- Multiplayer Panel -->
+  <div id="multiPanel" class="panel">
+    <h3>Multiplayer & Invites</h3>
+    <p>Room Code: <strong id="roomCode">ABC123</strong></p>
+    <button class="btn" onclick="sendInvite()">Send Invite Link</button>
+    <p>Share the code or link. Players joining will notify you.</p>
+    <div id="playersList">Players: You (Host)</div>
+    <button class="btn" onclick="simulateJoin()">Simulate Player Join</button>
+    <button class="btn" onclick="closePanel()">Close</button>
+  </div>
+
+  <!-- Settings Panel -->
+  <div id="settingsPanel" class="panel">
+    <h3>Settings</h3>
+    <label>Graphics Quality: <select id="graphics" onchange="setGraphics()"><option value="high" selected>High (Lights, Shadows)</option><option value="med">Medium</option><option value="low">Low</option></select></label>
+    <label>Music Volume: <input type="range" id="volume" min="0" max="100" value="70"></label>
+    <button class="btn secondary" onclick="showFullTerms()">View Terms & Privacy</button>
+    <button class="btn" onclick="closePanel()">Close</button>
+  </div>
+
+  <!-- Notification -->
+  <div id="notification" class="notification">Player joined the race!</div>
+
+  <!-- HUD -->
+  <div id="hud" class="hud">
+    Speed: <span id="speed">0</span> km/h<br>
+    <button class="btn" onclick="exitRace()" style="margin-top:10px;">Exit to Menu</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+let scene, camera, renderer, car, lights = [], track;
+let selectedCar = 0, selectedPark = 0;
+let cars = [
+  { name: 'Hyper Red', color: 0xff0000, speed: 1.2 },
+  { name: 'Night Blue', color: 0x0000ff, speed: 1.0 },
+  { name: 'Forest Green', color: 0x00aa00, speed: 0.9 },
+  { name: 'Gold Legend', color: 0xffd700, speed: 1.1 }
+];
+let parks = ['City Circuit', 'Forest Park Trail', 'Desert Highway', 'Night Neon Track'];
+let inRace = false;
+let velocity = 0;
+let keys = {};
+
+function initThree() {
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x87ceeb);
+  scene.fog = new THREE.Fog(0x87ceeb, 50, 300);
+  camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+  renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('canvas'), antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  // Lights - high level
+  const ambient = new THREE.AmbientLight(0x404040, 0.6);
+  scene.add(ambient);
+  const dirLight = new THREE.DirectionalLight(0xffffff, 1);
+  dirLight.position.set(50, 100, 50);
+  dirLight.castShadow = true;
+  dirLight.shadow.mapSize.width = 2048;
+  dirLight.shadow.mapSize.height = 2048;
+  scene.add(dirLight);
+
+  // Ground / Road
+  const roadGeo = new THREE.PlaneGeometry(200, 200);
+  const roadMat = new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 0.8 });
+  const road = new THREE.Mesh(roadGeo, roadMat);
+  road.rotation.x = -Math.PI / 2;
+  road.receiveShadow = true;
+  scene.add(road);
+
+  // Road markings
+  for (let i = -90; i < 90; i += 10) {
+    const mark = new THREE.Mesh(new THREE.PlaneGeometry(1, 4), new THREE.MeshBasicMaterial({ color: 0xffff00 }));
+    mark.rotation.x = -Math.PI / 2;
+    mark.position.set(0, 0.01, i);
+    scene.add(mark);
+  }
+
+  // Car - high level with lights
+  createCar();
+
+  camera.position.set(0, 5, 15);
+  camera.lookAt(0, 0, 0);
+
+  window.addEventListener('resize', onResize);
+  animate();
+}
+
+function createCar() {
+  if (car) scene.remove(car);
+  const carGroup = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2, 1, 4), new THREE.MeshStandardMaterial({ color: cars[selectedCar].color, metalness: 0.7, roughness: 0.3 }));
+  body.castShadow = true;
+  carGroup.add(body);
+
+  // Wheels
+  const wheelGeo = new THREE.CylinderGeometry(0.4, 0.4, 0.3, 16);
+  const wheelMat = new THREE.MeshStandardMaterial({ color: 0x222222 });
+  for (let pos of [[-1, -0.5, 1.2], [1, -0.5, 1.2], [-1, -0.5, -1.2], [1, -0.5, -1.2]]) {
+    const wheel = new THREE.Mesh(wheelGeo, wheelMat);
+    wheel.rotation.z = Math.PI / 2;
+    wheel.position.set(...pos);
+    carGroup.add(wheel);
+  }
+
+  // Headlights - high level car lights
+  const headlight1 = new THREE.SpotLight(0xffffaa, 2, 50, Math.PI / 6);
+  headlight1.position.set(-0.7, 0.5, 2);
+  headlight1.target.position.set(-0.7, 0, 10);
+  carGroup.add(headlight1);
+  carGroup.add(headlight1.target);
+  const headlight2 = headlight1.clone();
+  headlight2.position.set(0.7, 0.5, 2);
+  headlight2.target.position.set(0.7, 0, 10);
+  carGroup.add(headlight2);
+  carGroup.add(headlight2.target);
+
+  car = carGroup;
+  car.position.y = 1;
+  scene.add(car);
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  if (inRace && car) {
+    // Simple physics
+    if (keys['ArrowUp'] || keys['w']) velocity = Math.min(velocity + 0.05 * cars[selectedCar].speed, 2);
+    if (keys['ArrowDown'] || keys['s']) velocity = Math.max(velocity - 0.08, -0.5);
+    if (!keys['ArrowUp'] && !keys['w'] && !keys['ArrowDown'] && !keys['s']) velocity *= 0.95;
+    if (keys['ArrowLeft'] || keys['a']) car.rotation.y += 0.03 * (velocity > 0 ? 1 : -1);
+    if (keys['ArrowRight'] || keys['d']) car.rotation.y -= 0.03 * (velocity > 0 ? 1 : -1);
+    car.position.x += Math.sin(car.rotation.y) * velocity;
+    car.position.z += Math.cos(car.rotation.y) * velocity;
+    // Camera follow
+    camera.position.x = car.position.x - Math.sin(car.rotation.y) * 10;
+    camera.position.z = car.position.z - Math.cos(car.rotation.y) * 10;
+    camera.position.y = car.position.y + 5;
+    camera.lookAt(car.position);
+    document.getElementById('speed').textContent = Math.round(Math.abs(velocity) * 60);
+  }
+  renderer.render(scene, camera);
+}
+
+function onResize() {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+document.addEventListener('keydown', e => keys[e.key] = true);
+document.addEventListener('keyup', e => keys[e.key] = false);
+
+// UI Functions
+function agreeTerms() {
+  localStorage.setItem('termsAgreed', 'true');
+  document.getElementById('termsModal').style.display = 'none';
+  document.getElementById('mainMenu').style.display = 'block';
+}
+function showFullTerms() {
+  alert('Full Terms & Privacy Policy:\n\n1. This game is for entertainment.\n2. Multiplayer uses temporary room codes.\n3. No personal data sold.\n4. Graphics and cars are free/open assets or procedural.\n5. Designed with focus on hyper/energetic racing experience.\n\nAgree to continue.');
+}
+function showGarage() { document.getElementById('garagePanel').style.display = 'block'; }
+function showParks() { document.getElementById('parksPanel').style.display = 'block'; }
+function showMultiplayer() { document.getElementById('multiPanel').style.display = 'block'; }
+function showSettings() { document.getElementById('settingsPanel').style.display = 'block'; }
+function closePanel() { document.querySelectorAll('.panel').forEach(p => p.style.display = 'none'); }
+function selectCar(i) {
+  selectedCar = i;
+  document.getElementById('selectedCarName').textContent = cars[i].name;
+  document.querySelectorAll('.car-list li').forEach((li, idx) => li.classList.toggle('selected', idx === i));
+  if (car) createCar();
+}
+function selectPark(i) {
+  selectedPark = i;
+  document.getElementById('selectedParkName').textContent = parks[i];
+  document.querySelectorAll('.park-list li').forEach((li, idx) => li.classList.toggle('selected', idx === i));
+  // Change scene based on park
+  if (i === 3) scene.background = new THREE.Color(0x000033); // night
+  else scene.background = new THREE.Color(0x87ceeb);
+}
+function sendInvite() {
+  const code = document.getElementById('roomCode').textContent;
+  const link = window.location.origin + '?room=' + code;
+  navigator.clipboard.writeText(link).then(() => alert('Invite link copied! Share: ' + link));
+}
+function simulateJoin() {
+  document.getElementById('playersList').innerHTML += '<br>Player2 joined!';
+  showNotification('Player2 is in the game!');
+}
+function showNotification(msg) {
+  const n = document.getElementById('notification');
+  n.textContent = msg;
+  n.style.display = 'block';
+  setTimeout(() => n.style.display = 'none', 3000);
+}
+function setGraphics() {
+  const level = document.getElementById('graphics').value;
+  renderer.shadowMap.enabled = level !== 'low';
+  // Adjust lights etc.
+}
+function startRace() {
+  document.getElementById('mainMenu').style.display = 'none';
+  closePanel();
+  document.getElementById('hud').style.display = 'block';
+  inRace = true;
+  // Position car at start
+  if (car) { car.position.set(0,1,0); car.rotation.set(0,0,0); }
+}
+function exitRace() {
+  inRace = false;
+  document.getElementById('hud').style.display = 'none';
+  document.getElementById('mainMenu').style.display = 'block';
+  camera.position.set(0,5,15);
+}
+
+// Init
+if (localStorage.getItem('termsAgreed') === 'true') {
+  document.getElementById('termsModal').style.display = 'none';
+  document.getElementById('mainMenu').style.display = 'block';
+}
+initThree();
+</script>
+</body>
+</html>
