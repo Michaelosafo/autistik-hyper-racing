@@ -21,23 +21,50 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0a0a0a; colo
 .menu { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; background: rgba(10,10,30,0.92); padding: 40px; border-radius: 20px; border: 2px solid #00ffff; min-width: 320px; max-width: 90vw; }
 .menu h1 { font-size: 2.4em; background: linear-gradient(45deg, #00ffff, #ff00ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 25px; }
 .menu-btn { display: block; width: 100%; margin: 10px 0; }
-.panel { position: absolute; top: 20px; right: 20px; background: rgba(0,0,0,0.85); padding: 20px; border-radius: 12px; max-width: 380px; max-height: 80vh; overflow-y: auto; display: none; border: 1px solid #00ffff; }
+.panel { position: absolute; top: 20px; right: 20px; background: rgba(0,0,0,0.9); padding: 20px; border-radius: 12px; max-width: 420px; max-height: 85vh; overflow-y: auto; display: none; border: 1px solid #00ffff; }
 .panel h3 { color: #00ffff; margin-bottom: 15px; }
 .car-list, .park-list { list-style: none; }
-.car-list li, .park-list li { padding: 10px; margin: 5px 0; background: #222; border-radius: 6px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 12px; }
-.car-list li:hover, .park-list li:hover, .selected { background: #0066aa; border: 1px solid #00ffff; }
-.car-preview { width: 80px; height: 40px; border-radius: 8px; position: relative; box-shadow: 0 0 8px rgba(255,255,255,0.3); }
-.car-preview::before { content: ''; position: absolute; top: 5px; left: 10px; width: 60px; height: 20px; background: inherit; border-radius: 4px; }
-.car-preview::after { content: '🚗'; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 20px; }
+.car-list li { padding: 12px; margin: 8px 0; background: #222; border-radius: 10px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 16px; }
+.car-list li:hover, .selected { background: #0066aa; border: 2px solid #00ffff; }
+.car-preview {
+  width: 120px;
+  height: 60px;
+  border-radius: 10px;
+  position: relative;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  flex-shrink: 0;
+}
+.car-preview::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 15px;
+  width: 90px;
+  height: 28px;
+  background: inherit;
+  border-radius: 6px;
+  filter: brightness(1.2);
+}
+.car-preview::after {
+  content: '🚗';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 28px;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+}
+.car-name { font-weight: bold; font-size: 1.1em; }
 .notification { position: fixed; bottom: 20px; left: 20px; background: #00aa44; padding: 15px 20px; border-radius: 10px; display: none; animation: slideIn 0.3s; z-index: 100; }
 @keyframes slideIn { from { transform: translateX(-100%); } to { transform: translateX(0); } }
-.hud { position: absolute; top: 10px; left: 10px; font-size: 1.2em; text-shadow: 0 0 5px #000; display: none; }
+.hud { position: absolute; top: 10px; left: 10px; font-size: 1.2em; text-shadow: 0 0 5px #000; display: none; background: rgba(0,0,0,0.6); padding: 10px 15px; border-radius: 8px; }
 #speed { font-size: 2.2em; color: #00ffff; }
 .settings label { display: block; margin: 12px 0; }
 @media (max-width: 600px) {
   .menu { padding: 20px; }
   .menu h1 { font-size: 1.8em; }
   .panel { left: 10px; right: 10px; max-width: none; }
+  .car-preview { width: 90px; height: 50px; }
 }
 </style>
 </head>
@@ -65,10 +92,10 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0a0a0a; colo
   <div id="garagePanel" class="panel">
     <h3>Garage - Select Your Car</h3>
     <ul class="car-list" id="carList">
-      <li onclick="selectCar(0)" class="selected"><div class="car-preview" style="background:#ff2222;"></div> Hyper Red</li>
-      <li onclick="selectCar(1)"><div class="car-preview" style="background:#2244ff;"></div> Night Blue</li>
-      <li onclick="selectCar(2)"><div class="car-preview" style="background:#22aa44;"></div> Forest Green</li>
-      <li onclick="selectCar(3)"><div class="car-preview" style="background:#ffd700;"></div> Gold Legend</li>
+      <li onclick="selectCar(0)" class="selected"><div class="car-preview" style="background:#ff2222;"></div><span class="car-name">Hyper Red</span></li>
+      <li onclick="selectCar(1)"><div class="car-preview" style="background:#2244ff;"></div><span class="car-name">Night Blue</span></li>
+      <li onclick="selectCar(2)"><div class="car-preview" style="background:#22aa44;"></div><span class="car-name">Forest Green</span></li>
+      <li onclick="selectCar(3)"><div class="car-preview" style="background:#ffd700;"></div><span class="car-name">Gold Legend</span></li>
     </ul>
     <p>Selected: <span id="selectedCarName">Hyper Red</span></p>
     <p style="font-size:0.9em;color:#aaa;">The 3D car is shown live on the track behind this panel.</p>
@@ -117,7 +144,6 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0a0a0a; colo
 </div>
 
 <script>
-// Critical UI functions defined first so the menu always works
 function agreeTerms() {
   try { localStorage.setItem('termsAgreed', 'true'); } catch(e) {}
   const terms = document.getElementById('termsModal');
@@ -128,10 +154,9 @@ function agreeTerms() {
 function showFullTerms() {
   alert('Full Terms & Privacy:\\n\\nThis game is for entertainment and high-energy racing. Multiplayer rooms are temporary. No personal data is sold. Cars and assets use free/open models or procedural generation. Designed with focus and intensity in mind.');
 }
-function showGarage() { 
-  const p = document.getElementById('garagePanel'); 
-  if (p) p.style.display = 'block'; 
-  // Ensure car is visible
+function showGarage() {
+  const p = document.getElementById('garagePanel');
+  if (p) p.style.display = 'block';
   if (car) car.position.set(0, 1.1, 0);
 }
 function showParks() { const p = document.getElementById('parksPanel'); if (p) p.style.display = 'block'; }
@@ -139,7 +164,6 @@ function showMultiplayer() { const p = document.getElementById('multiPanel'); if
 function showSettings() { const p = document.getElementById('settingsPanel'); if (p) p.style.display = 'block'; }
 function closePanel() { document.querySelectorAll('.panel').forEach(p => p.style.display = 'none'); }
 
-// Attach listeners immediately
 document.addEventListener('DOMContentLoaded', () => {
   const agreeBtn = document.getElementById('agreeBtn');
   const fullBtn = document.getElementById('fullTermsBtn');
@@ -152,7 +176,6 @@ document.addEventListener('DOMContentLoaded', () => {
   } catch(e) {}
 });
 
-// Rest of the game
 const SUPABASE_URL = 'https://ehgkvthcwfullihgfxym.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVoZ2t2dGhjd2Z1bGxpaGdmeHltIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE5MjUxNDksImV4cCI6MjEwNzUwMTE0OX0.-ygv4Dz3CRXcPWbgO7FFA_1pzoTWgiIl0SRJpDmgr0I';
 
@@ -200,7 +223,6 @@ function initThree() {
   road.rotation.x = -Math.PI / 2;
   scene.add(road);
 
-  // Yellow center line
   const line = new THREE.Mesh(new THREE.PlaneGeometry(2, 300), new THREE.MeshBasicMaterial({ color: 0xffff00 }));
   line.rotation.x = -Math.PI / 2;
   line.position.y = 0.01;
@@ -219,7 +241,6 @@ function createCar() {
   const group = new THREE.Group();
   const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.1, 4.2), new THREE.MeshStandardMaterial({ color: cars[selectedCar].color, metalness: 0.6, roughness: 0.3 }));
   group.add(body);
-  // Wheels
   const wheelGeo = new THREE.CylinderGeometry(0.4, 0.4, 0.3, 12);
   const wheelMat = new THREE.MeshStandardMaterial({ color: 0x222222 });
   const positions = [[-1.1, -0.4, 1.5], [1.1, -0.4, 1.5], [-1.1, -0.4, -1.5], [1.1, -0.4, -1.5]];
@@ -276,13 +297,11 @@ function animate() {
     const speedEl = document.getElementById('speed');
     if (speedEl) speedEl.textContent = Math.round(Math.abs(velocity) * 55);
 
-    // Update AI
     aiCars.forEach(ai => {
       ai.mesh.position.z += ai.speed * 0.5;
       if (ai.mesh.position.z > 50) ai.mesh.position.z = -50;
     });
 
-    // Update projectiles
     projectiles.forEach((p, idx) => {
       p.mesh.position.add(p.velocity);
       if (p.mesh.position.length() > 100) {
@@ -357,7 +376,6 @@ function exitRace() {
   projectiles = [];
 }
 
-// Safe init
 setTimeout(() => {
   try { initThree(); } catch (e) { console.warn('Graphics init skipped:', e); }
 }, 100);
